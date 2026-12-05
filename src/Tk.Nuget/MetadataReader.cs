@@ -1,4 +1,5 @@
 ﻿using NuGet.Configuration;
+using NuGet.Packaging;
 using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 
@@ -22,10 +23,16 @@ namespace Tk.Nuget
             var mdr = await sourceRepository.GetResourceAsync<PackageMetadataResource>(cancellation);
 
             using var cache = new SourceCacheContext();
+            try
+            {
+                var results = (await mdr.GetMetadataAsync(_packageId, includePrerelease, false, cache, logger, cancellation));
 
-            var results = (await mdr.GetMetadataAsync(_packageId, includePrerelease, false, cache, logger, cancellation));
-
-            return results.OrderByDescending(x => x.Identity.Version).ToList();
+                return results.OrderByDescending(x => x.Identity.Version).ToList();
+            }
+            catch (InvalidPackageIdException)
+            {
+                return [];
+            }
         }
     }
 }
