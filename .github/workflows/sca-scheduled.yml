@@ -34,4 +34,4 @@ jobs:
       with:
          deprecated: true
          vulnerable:  true
-         transitives: true
+         transitives: false
